@@ -70,10 +70,12 @@ public abstract class UserIdentityExtractorProvider {
     }
 
     public class PatternMatcher implements UserIdentityExtractor {
-        private final String _pattern;
+        private final Pattern _compiledPattern;
+        private final String _patternString;
         private final Function<X509Certificate[],String> _f;
         PatternMatcher(String pattern, Function<X509Certificate[],String> valueToMatch) {
-            _pattern = pattern;
+            _patternString = pattern;
+            _compiledPattern = Pattern.compile(Pattern.quote(pattern), Pattern.CASE_INSENSITIVE);
             _f = valueToMatch;
         }
 
@@ -81,17 +83,15 @@ public abstract class UserIdentityExtractorProvider {
         public Object extractUserIdentity(X509Certificate[] certs) {
             String value = Optional.ofNullable(_f.apply(certs)).orElseThrow(IllegalArgumentException::new);
 
-            Pattern r = Pattern.compile(_pattern, Pattern.CASE_INSENSITIVE);
-
-            Matcher m = r.matcher(value);
+            Matcher m = _compiledPattern.matcher(value);
 
             if (!m.find()) {
-                logger.debugf("[PatternMatcher:extract] No matches were found for input \"%s\", pattern=\"%s\"", value, _pattern);
+                logger.debugf("[PatternMatcher:extract] No matches were found for input \"%s\", pattern=\"%s\"", value, _patternString);
                 return null;
             }
 
             if (m.groupCount() != 1) {
-                logger.debugf("[PatternMatcher:extract] Match produced more than a single group for input \"%s\", pattern=\"%s\"", value, _pattern);
+                logger.debugf("[PatternMatcher:extract] Match produced more than a single group for input \"%s\", pattern=\"%s\"", value, _patternString);
                 return null;
             }
 
