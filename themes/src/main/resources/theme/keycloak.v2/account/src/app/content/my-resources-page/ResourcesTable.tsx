@@ -155,7 +155,13 @@ export class ResourcesTable extends AbstractResourcesTable<CollapsibleResourcesT
                                         <Msg msgKey={resource.name} />
                                     </DataListCell>,
                                     <DataListCell id={'resourceClient-' + row} key={'resourceClient-' + row} width={5}>
-                                        <a href={resource.client.baseUrl}>{this.getClientName(resource.client)}</a>
+                                        {(() => {
+                                            const url = resource.client.baseUrl;
+                                            const isSafe = url && (url.toLowerCase().startsWith('http://') || url.toLowerCase().startsWith('https://'));
+                                            return isSafe 
+                                                ? <a href={url}>{this.getClientName(resource.client)}</a>
+                                                : <span>{this.getClientName(resource.client)}</span>;
+                                        })()}
                                     </DataListCell>,
                                     <DataListCell id={'resourceRequests-' + row} key={'permissionRequests-' + row} width={5}>
                                         {resource.shareRequests.length > 0 &&
