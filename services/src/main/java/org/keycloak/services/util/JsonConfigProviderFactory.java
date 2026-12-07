@@ -43,9 +43,17 @@ public abstract class JsonConfigProviderFactory implements ConfigProviderFactory
             String configDir = System.getProperty("jboss.server.config.dir");
             if (configDir != null) {
                 File f = new File(configDir + File.separator + "keycloak-server.json");
-                if (f.isFile()) {
-                    ServicesLogger.LOGGER.loadingFrom(f.getAbsolutePath());
-                    node = JsonSerialization.mapper.readTree(f);
+                File configDirFile = new File(configDir);
+                try {
+                    File canonicalFile = f.getCanonicalFile();
+                    File canonicalConfigDir = configDirFile.getCanonicalFile();
+                    
+                    if (canonicalFile.toPath().startsWith(canonicalConfigDir.toPath()) && canonicalFile.isFile()) {
+                        ServicesLogger.LOGGER.loadingFrom(f.getAbsolutePath());
+                        node = JsonSerialization.mapper.readTree(f);
+                    }
+                } catch (IOException pathException) {
+                    LOG.warn("Invalid config file path", pathException);
                 }
             }
 
