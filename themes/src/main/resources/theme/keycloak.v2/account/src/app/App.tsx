@@ -37,6 +37,14 @@ declare function isWelcomePage(): boolean;
 declare const brandImg: string;
 declare const brandUrl: string;
 
+function isSafeUrl(url: string): boolean {
+    if (!url) {
+        return false;
+    }
+    const trimmed = url.trim().toLowerCase();
+    return trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/');
+}
+
 export interface AppProps {};
 export class App extends React.Component<AppProps> {
     static contextType = KeycloakContext;
@@ -56,9 +64,11 @@ export class App extends React.Component<AppProps> {
             this.context!.login();
         }
 
+        const safeBrandUrl = isSafeUrl(brandUrl) ? brandUrl : '#';
+
         const Header = (
             <PageHeader
-                logo={<a id="brandLink" href={brandUrl}><Brand src={brandImg} alt="Logo" className="brand"/></a>}
+                logo={<a id="brandLink" href={safeBrandUrl}><Brand src={brandImg} alt="Logo" className="brand"/></a>}
                 headerTools={<PageHeaderTool/>}
                 showNavToggle
             />
