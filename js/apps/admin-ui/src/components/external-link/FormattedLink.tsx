@@ -11,9 +11,11 @@ export const FormattedLink = ({
   isInline,
   ...rest
 }: FormattedLinkProps) => {
+  const sanitizedHref = href && !/^(https?:|mailto:|\/|#)/i.test(href) ? "#" : href;
+  
   return (
     <a
-      href={href}
+      href={sanitizedHref}
       target="_blank"
       rel="noreferrer noopener"
       className={isInline ? "pf-m-link pf-m-inline" : ""}
